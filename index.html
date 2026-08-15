@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>코딩 학습 노트</title>
+<link rel="stylesheet" href="style.css" />
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+/>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1>코딩 학습 노트<span id="modeBadge" class="mode-badge"></span></h1>
+    </div>
+    <div id="userBox"></div>
+  </header>
+
+  <div id="authScreen" style="display:none">
+    <h2>로그인</h2>
+    <input id="authEmail" type="email" placeholder="이메일" autocomplete="username" />
+    <input id="authPassword" type="password" placeholder="비밀번호" autocomplete="current-password" />
+    <div id="authError"></div>
+    <div class="row">
+      <button class="primary" id="signInBtn" style="flex:1">로그인</button>
+      <button class="secondary" id="signUpBtn" style="flex:1">회원가입</button>
+    </div>
+  </div>
+
+  <div id="mainScreen" style="display:none">
+    <div id="searchBar">
+      <input id="searchInput" type="text" placeholder="탭, 설명, 코드에서 검색..." autocomplete="off" />
+      <button id="searchClearBtn" title="검색어 지우기">×</button>
+      <div id="searchResults"></div>
+    </div>
+    <div id="layoutRow">
+      <div id="tabBar"></div>
+      <div id="content"></div>
+      <div id="categoryBar"></div>
+    </div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+
+<script src="config.js"></script>
+<script src="db-local.js"></script>
+<script src="db-supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
