@@ -123,21 +123,29 @@
     topics = await DB.listTopics();
     allSnippets = await DB.listAllSnippets();
     document.getElementById("mapBtn").style.display = "";
+    document.getElementById("backupBtns").style.display = "";
     pickInitialActiveTopic();
     renderCategoryBar();
     renderTabs();
     await renderContent();
 
     if (useSupabase) {
-      DB.onChange(async () => {
-        categories = await DB.listCategories();
-        topics = await DB.listTopics();
-        allSnippets = await DB.listAllSnippets();
-        renderCategoryBar();
-        renderTabs();
-        await renderContent();
+      // 가져오기처럼 여러 행이 한꺼번에 바뀌면 변경 이벤트가 행 수만큼 오므로, 모아서 한 번만 새로고침
+      let changeTimer = null;
+      DB.onChange(() => {
+        clearTimeout(changeTimer);
+        changeTimer = setTimeout(() => reloadAll().catch(console.error), 300);
       });
     }
+  }
+
+  async function reloadAll() {
+    categories = await DB.listCategories();
+    topics = await DB.listTopics();
+    allSnippets = await DB.listAllSnippets();
+    renderCategoryBar();
+    renderTabs();
+    await renderContent();
   }
 
   function pickInitialActiveTopic() {
@@ -517,7 +525,7 @@
     el.modalRoot.innerHTML = `
       <div class="modal-overlay" id="overlay">
         <div class="modal">
-          <h3>새 탭 추가 <span style="font-weight:400;color:var(--muted);font-size:13px;">(${categoryLabel(activeCategory)})</span></h3>
+          <h3>새 탭 추가 <span style="font-weight:400;color:var(--muted);font-size:13px;">(${escapeHtml(categoryLabel(activeCategory))})</span></h3>
           <label>언어</label>
           <div class="lang-choice">
             <button type="button" data-lang="python" class="${selectedLang === "python" ? "selected" : ""}">Python</button>
@@ -678,7 +686,20 @@
 
   // map.js(학습 지도)가 현재 데이터를 읽고, 노드 클릭 시 해당 탭으로 이동하기 위한 최소 통로
   window.notesApp = {
+    mode: useSupabase ? "supabase" : "local",
     getData: () => ({ categories, topics, snippets: allSnippets }),
+    // backup.js가 사용: 화면 캐시가 아니라 저장소에서 지금 값을 새로 읽어 옴 (읽기 전용)
+    fetchAll: async () => ({
+      categories: await DB.listCategories(),
+      topics: await DB.listTopics(),
+      snippets: await DB.listAllSnippets(),
+    }),
+    // backup.js가 사용: 새 항목만 추가(기존 항목은 건드리지 않음)한 뒤 화면을 새로고침
+    importData: async (payload) => {
+      const added = await DB.importAll(payload);
+      await reloadAll();
+      return added;
+    },
     openTopic: async (topic) => {
       activeCategory = topic.category;
       activeTopicId = topic.id;

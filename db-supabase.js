@@ -164,6 +164,31 @@ function createSupabaseDB(config) {
       return data;
     },
 
+    // 백업 가져오기 전용: 이미 있는 id는 건드리지 않고(ON CONFLICT DO NOTHING), 없는 항목만 추가한다.
+    // 덮어쓰기·삭제 없음. 외래키 순서(categories → topics → snippets)대로 넣는다.
+    async importAll({ categories = [], topics = [], snippets = [] }) {
+      const user = await requireUser();
+      const added = { categories: 0, topics: 0, snippets: 0 };
+      const CHUNK = 200;
+
+      async function insertMissing(table, rows, key) {
+        for (let i = 0; i < rows.length; i += CHUNK) {
+          const chunk = rows.slice(i, i + CHUNK).map((row) => ({ ...row, user_id: user.id }));
+          const { data, error } = await client
+            .from(table)
+            .upsert(chunk, { onConflict: "id", ignoreDuplicates: true })
+            .select("id");
+          if (error) throw error;
+          added[key] += data ? data.length : 0;
+        }
+      }
+
+      await insertMissing("categories", categories, "categories");
+      await insertMissing("topics", topics, "topics");
+      await insertMissing("snippets", snippets, "snippets");
+      return added;
+    },
+
     onChange(cb) {
       client
         .channel("db-changes")

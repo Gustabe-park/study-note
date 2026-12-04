@@ -145,6 +145,34 @@ function createLocalDB() {
       return category;
     },
 
+    // 백업 가져오기 전용: 이미 있는 id는 건드리지 않고, 없는 항목만 추가한다.
+    // (덮어쓰기·삭제 없음. 저장은 마지막에 한 번만 한다.)
+    async importAll({ categories = [], topics = [], snippets = [] }) {
+      // 저장된 데이터가 깨져 있으면 load()가 빈 데이터를 돌려주므로, 그 위에 저장해 버리지 않도록 중단
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        try { JSON.parse(raw); } catch (e) {
+          throw new Error("저장된 로컬 데이터를 읽을 수 없어 가져오기를 중단했습니다. (기존 데이터는 그대로입니다)");
+        }
+      }
+      const data = load();
+      const added = { categories: 0, topics: 0, snippets: 0 };
+      const addMissing = (list, rows, key) => {
+        const ids = new Set(list.map((x) => x.id));
+        rows.forEach((row) => {
+          if (ids.has(row.id)) return;
+          list.push({ ...row, created_at: row.created_at || new Date().toISOString() });
+          ids.add(row.id);
+          added[key]++;
+        });
+      };
+      addMissing(data.categories, categories, "categories");
+      addMissing(data.topics, topics, "topics");
+      addMissing(data.snippets, snippets, "snippets");
+      save(data);
+      return added;
+    },
+
     onChange() {
       // 로컬 모드는 다른 기기가 없으므로 실시간 구독이 필요 없음
     },

@@ -13,9 +13,14 @@
 <body>
 <div id="app">
   <header>
-    <div style="display:flex;align-items:center;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <h1>코딩 학습 노트<span id="modeBadge" class="mode-badge"></span></h1>
       <button id="mapBtn" class="icon-btn" style="display:none">🗺 학습 지도</button>
+      <span id="backupBtns" style="display:none">
+        <button id="exportBtn" class="icon-btn" title="모든 탭·예제를 JSON 파일로 저장 (읽기만 함)">⬇ 내보내기</button>
+        <button id="importBtn" class="icon-btn" title="JSON 백업 파일에서 없는 항목만 추가 (기존 자료는 그대로)">⬆ 가져오기</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden />
+      </span>
     </div>
     <div id="userBox"></div>
   </header>
@@ -57,5 +62,6 @@
 <script src="db-supabase.js"></script>
 <script src="app.js"></script>
 <script src="map.js"></script>
+<script src="backup.js"></script>
 </body>
 </html>
