@@ -13,8 +13,9 @@
 <body>
 <div id="app">
   <header>
-    <div>
+    <div style="display:flex;align-items:center;gap:12px">
       <h1>코딩 학습 노트<span id="modeBadge" class="mode-badge"></span></h1>
+      <button id="mapBtn" class="icon-btn" style="display:none">🗺 학습 지도</button>
     </div>
     <div id="userBox"></div>
   </header>
@@ -55,5 +56,6 @@
 <script src="db-local.js"></script>
 <script src="db-supabase.js"></script>
 <script src="app.js"></script>
+<script src="map.js"></script>
 </body>
 </html>

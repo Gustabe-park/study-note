@@ -122,6 +122,7 @@
     }
     topics = await DB.listTopics();
     allSnippets = await DB.listAllSnippets();
+    document.getElementById("mapBtn").style.display = "";
     pickInitialActiveTopic();
     renderCategoryBar();
     renderTabs();
@@ -674,6 +675,18 @@
 
     document.getElementById("editSnippetCode").focus();
   }
+
+  // map.js(학습 지도)가 현재 데이터를 읽고, 노드 클릭 시 해당 탭으로 이동하기 위한 최소 통로
+  window.notesApp = {
+    getData: () => ({ categories, topics, snippets: allSnippets }),
+    openTopic: async (topic) => {
+      activeCategory = topic.category;
+      activeTopicId = topic.id;
+      renderCategoryBar();
+      renderTabs();
+      await renderContent();
+    },
+  };
 
   checkAuthAndBoot();
 })();
